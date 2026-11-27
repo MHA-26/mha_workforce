@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mental Health Workforce Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a public-health operations wall map — calm, exact, readable at a glance.
+   IDEA: the district atlas pinned in a regional office, coloured by who is in post.
+   PICTURE: Ghana itself, 16 regions; click one and its districts open up, named and coloured.
+   COLOUR and TYPE: white ground, ink black, vermilion only for the selection; cadre colours carry the data. Sofia Sans Condensed + Instrument Sans.
+   LAYOUT: map large on the left, a ledger of regions/districts on the right; stacks map-then-ledger on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101214);--ink:light-dark(#121212,#eceae6);--mute:light-dark(#5d5f63,#a5a7ab);
+--line:light-dark(#e4e2de,#2a2d31);--paper:light-dark(#f6f5f2,#181b1e);--none:light-dark(#e9e6e0,#2b2f33);--acc:#ff4a1c;--edge:light-dark(#ffffff,#101214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:28px}
+.top{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.file{font:500 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.sv.hide{display:none}svg .fc{cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:0}
+.banner{margin:8px max(4vw,16px) 0;padding:10px 14px;border-radius:8px;background:var(--paper);font-size:14px;display:none}
+.banner.on{display:block}.banner b{color:var(--acc)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:24px;padding:16px max(4vw,16px) 40px;align-items:start}
+.mapbox{position:relative;background:var(--paper);border-radius:14px;padding:10px}
+.fig{position:relative;height:min(78vh,820px);min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+svg path{vector-effect:non-scaling-stroke;transition:opacity .2s}
+svg .rg{cursor:pointer}svg .rg:hover{filter:brightness(.93)}
+svg .ds{cursor:pointer}svg .ds:hover{filter:brightness(.9)}
+svg text{font-family:"Instrument Sans",sans-serif;paint-order:stroke;stroke:var(--edge);stroke-linejoin:round;fill:var(--ink);pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+svg text.rl{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:6px;max-width:240px;display:none;z-index:2}
+.back{position:absolute;left:18px;top:18px;z-index:1;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 6px 2px;font-size:13px;color:var(--mute)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpi{background:var(--paper);border-radius:10px;padding:10px 12px}.kpi b{display:block;font:800 clamp(24px,3vw,32px)/1 "Sofia Sans Condensed",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{border-top:1px solid var(--line)}
+.rows button{width:100%;border:0;border-radius:0;background:none;justify-content:space-between;text-align:left;padding:8px 4px;min-height:44px;font-weight:400}
+.rows button:hover,.rows li.sel button{background:var(--paper)}
+.rows li.sel button{box-shadow:inset 3px 0 var(--acc)}
+.rows small{color:var(--mute);font-size:13px;white-space:nowrap}
+.bar{display:block;height:6px;background:var(--none);border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:#138a72}
+.who{font-size:13px;color:var(--mute);display:block}
+.cad{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.cad span{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--paper)}
+details{margin:18px max(4vw,16px) 40px;color:var(--mute);font-size:14px}details summary{cursor:pointer;color:var(--ink);font-weight:600}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}}
+@media(prefers-reduced-motion:reduce){svg path{transition:none}}
+</style></head><body>
+<header class="top">
+  <div><h1 id="title">Ghana’s mental health workforce, district by district</h1>
+  <p id="sub"></p></div>
+  <div class="ctl">
+    <button id="lBase" aria-pressed="true">2025 baseline</button><button id="lSurv" aria-pressed="false">Coordinator survey</button>
+    <label class="file sv">Load Kobo export (.csv)<input type="file" id="csv" accept=".csv,text/csv"></label>
+    <button id="sample" class="sv" aria-pressed="false">Sample data</button>
+    <button id="mode" aria-pressed="false">Colour: workforce</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+<main>
+  <div class="mapbox">
+    <button class="back" id="back">← All of Ghana</button>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of Ghana's regions and districts"></svg></div>
+    <div class="tip" id="tip"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside id="side"></aside>
+</main>
+<details><summary>About the 2025 baseline</summary>
+<p>44 clinical psychologists across 28 facilities, from clinical_psychologists_ghana_2025.xlsx. District names were matched to the official list and checked against each facility's coordinates. Corrections made: Agogo Presbyterian Hospital and Eastern Regional Hospital (Koforidua) had longitudes with the wrong sign; Eastern Regional Hospital was listed under Volta and is counted in New Juaben South (Eastern); Shai-Osudoku Hospital, Dodowa, was listed under Ga West and is counted in Shai-Osudoku; the Sunyani Municipal entry has no facility name or coordinates, so it is counted but has no dot.</p></details>
+<details><summary>How to connect your Kobo data</summary>
+<p>In KoboToolbox open the onboarding form → <b>Data → Downloads</b>, choose <b>CSV</b>, and export with <b>XML values and headers</b> (label exports also work). Load the file with the button above. The file is read in your browser only; nothing is uploaded or stored.</p>
+<p>District shapes: an open dataset of 259 Ghana district boundaries (GitHub: valentineghanem-bit/nhis-oop-ghana-261districts); region outlines are built by joining their districts. Guan (Oti) and Ayawaso Central (Greater Accra) have no published boundary yet, so they appear in the district list but not on the map. District names follow the list supplied by MHA.</p></details>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const CAD=[['psychiatrist','Psychiatrist','#1f5fbf'],['clin_psych','Clinical Psychologist','#7a3fb0'],['cmhn','Community Mental Health Nurse','#138a72'],
+['pmho','Public Mental Health Officer','#d98a00'],['cpo','Clinical Psychiatric Officer','#c2410c'],['other','Other','#6b7280']];
+const CADC=Object.fromEntries(CAD.map(c=>[c[0],c[2]])),CADL=Object.fromEntries(CAD.map(c=>[c[0],c[1]]));
+const HUES=['#8ecae6','#ffb703','#a7c957','#f4a3a8','#b8a1e3','#f7c59f','#90dbb4','#e9c46a','#9fb4ff','#d4a373','#c3e88d','#ffadad'];
+const REGH=['#f2d0a4','#c9e4ca','#bcd4e6','#f4c6c6','#e0d3f0','#fbe3a1','#cde7e1','#f6d6bd'];
+const SUB={base:'Clinical psychologists in post by facility (2025 records). Click a region to open its districts; darker districts have more clinical psychologists, and each dot is a facility.',survey:'Click a region to open its districts. Each district is coloured by the qualification of its District Mental Health Coordinator; grey means no coordinator has onboarded yet.'};
+let B=null,layer='base';
+const seqP=t=>{const a=[236,230,245],b=[75,29,143];t=Math.max(0,Math.min(1,t));return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*(.2+.8*t))).join(',')})`};
+function bIdx(){const d={},r={};for(const f of B.facilities){(d[f.d]??={n:0,f:[]});d[f.d].n+=f.n;d[f.d].f.push(f);r[f.r]=(r[f.r]||0)+f.n}return{d,r,maxD:Math.max(...Object.values(d).map(x=>x.n)),maxR:Math.max(...Object.values(r))}}
+let M,recs=[],isSample=false,mode='work',sel=null,selD=null;
+const svg=$('map'),tip=$('tip');
+
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split('\n')[0];const d=(first.split(';').length>first.split(',').length)?';':',';
+ const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"')q=true;else if(c==d){r.push(f);f=''}else if(c=='\n'){r.push(f.replace(/\r$/,''));rows.push(r);r=[];f=''}else f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+function qual(v){const s=slug(v);if(!s)return '';if(CADC[s])return s;
+ for(const[k,l]of CAD)if(slug(l)==s||s.includes(slug(l)))return k;
+ if(s.includes('psychiatrist')&&!s.includes('officer'))return 'psychiatrist';if(s.includes('psycholog'))return 'clin_psych';
+ if(s.includes('nurse'))return 'cmhn';if(s.includes('public'))return 'pmho';if(s.includes('officer'))return 'cpo';return 'other'}
+function fromRows(rows){const H=rows[0].map(h=>h.trim());const key=h=>slug(h.split('/').pop());
+ const col=(...ks)=>{for(const k of ks){const i=H.findIndex(h=>key(h)==slug(k)||slug(h)==slug(k));if(i>=0)return i}
+   for(const k of ks){const i=H.findIndex(h=>slug(h).includes(slug(k)));if(i>=0)return i}return -1};
+ const C={fn:col('first_name','First name'),ln:col('last_name','Last name'),q:col('qualification','Qualification'),qo:col('qualification_other'),
+  rg:col('region','Region'),ct:col('coord_type','Regional or District'),d:col('district','Select your district'),do:col('district_other','type the name of your district'),
+  wf:col('region_workforce','Which other mental health workforce')};
+ const out=[];for(const r of rows.slice(1)){const g=i=>i>=0?(r[i]||'').trim():'';
+  const rg=M.regions.find(x=>slug(x.n)==slug(g(C.rg))||slug(x.n+' region')==slug(g(C.rg)));if(!rg)continue;
+  const ct=/^r|regional/i.test(g(C.ct))?'rmhc':'dmhc';let dn='';
+  if(ct=='dmhc'){const v=g(C.d);const m=M.districts.find(x=>x.r==rg.n&&(slug(x.n)==slug(v)));dn=m?m.n:(g(C.do)||v)}
+  const wf=new Set();if(ct=='rmhc'){for(const[k,l]of CAD){const i=H.findIndex(h=>{const p=h.split('/');return p.length>1&&/workforce|cadres/i.test(p[p.length-2])&&(slug(p.pop())==k||slug(h.split('/').pop())==slug(l))});
+    if(i>=0&&/^(1|true|yes)$/i.test((r[i]||'').trim()))wf.add(k)}
+   const raw=g(C.wf);if(raw){const s=slug(raw);for(const[k,l]of CAD)if(s.split('_').includes(k)||s.includes(slug(l))||s.includes(k))wf.add(k)}}
+  out.push({name:[g(C.fn),g(C.ln)].filter(Boolean).join(' ')||'(no name)',q:qual(g(C.q)),qo:g(C.qo),region:rg.n,type:ct,district:dn,wf:[...wf]})}
+ return out}
+function sample(){let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const out=[];let n=1;
+ for(const rg of M.regions){out.push({name:'Sample RMHC '+n++,q:CAD[Math.floor(rnd()*5)][0],region:rg.n,type:'rmhc',district:'',wf:CAD.slice(0,5).filter(()=>rnd()<.5).map(c=>c[0])});
+  for(const d of M.districts.filter(d=>d.r==rg.n))if(rnd()<.62)out.push({name:'Sample DMHC '+n++,q:CAD[Math.min(5,Math.floor(rnd()*rnd()*7)+(rnd()<.5?2:0))][0],region:rg.n,type:'dmhc',district:d.n,wf:[]})}
+ return out}
+
+function idx(){const dm={},rm={};for(const r of recs){if(r.type=='dmhc')(dm[r.region+'|'+r.district]??=[]).push(r);else(rm[r.region]??=[]).push(r)}return{dm,rm}}
+function regionStats(I,rn){const ds=M.districts.filter(d=>d.r==rn);const cov=ds.filter(d=>I.dm[rn+'|'+d.n]).length;return{n:ds.length,cov}}
+function covColor(p){const a=[[233,230,224],[19,138,114]];const t=Math.max(0,Math.min(1,p));return `rgb(${a[0].map((v,i)=>Math.round(v+(a[1][i]-v)*(.15+.85*t))).join(',')})`}
+
+function render(){const I=idx(),BI=bIdx(),base=layer=='base',has=base||recs.length>0,work=mode=='work';$('sub').textContent=SUB[layer];document.querySelectorAll('.sv').forEach(e=>e.classList.toggle('hide',base));$('lBase').setAttribute('aria-pressed',base);$('lSurv').setAttribute('aria-pressed',!base);
+ let vb;if(sel){const r=M.regions.find(x=>x.n==sel),b=r.b,pw=(b[2]-b[0])*.08+8,ph=(b[3]-b[1])*.08+8;vb=[b[0]-pw,b[1]-ph,b[2]-b[0]+2*pw,b[3]-b[1]+2*ph]}else vb=[-10,-10,M.w+20,M.h+20];
+ svg.setAttribute('viewBox',vb.join(' '));{const fg=$('fig'),w=fg.clientWidth,mx=Math.min(innerHeight*.78,820);fg.style.height=Math.max(340,Math.min(mx,w*vb[3]/vb[2]))+'px'}const fs=Math.max(vb[2],vb[3])/(sel?62:48);let h='';
+ M.regions.forEach((r,i)=>{if(sel&&r.n==sel)return;const st=regionStats(I,r.n);
+  const fill=sel?'var(--none)':(work&&has?(base?(BI.r[r.n]?seqP(BI.r[r.n]/BI.maxR):'var(--none)'):covColor(st.cov/st.n)):REGH[i%REGH.length]);
+  h+=`<path class="rg" data-r="${esc(r.n)}" d="${r.d}" fill="${fill}" stroke="var(--edge)" stroke-width="${sel?1:1.6}" opacity="${sel?.55:1}"/>`});
+ if(!sel){M.districts.forEach(d=>{if(d.d_)h+=`<path d="${d.d_}" fill="none" stroke="var(--edge)" stroke-width=".4" opacity=".55" pointer-events="none"/>`});
+  M.regions.forEach(r=>{h+=`<path d="${r.d}" fill="none" stroke="var(--edge)" stroke-width="2" pointer-events="none"/>`;
+   h+=`<text class="rl" x="${r.l[0]}" y="${r.l[1]}" font-size="${fs*(r.n.length>10?.78:.95)}" stroke-width="${fs*.22}">${esc(r.n)}</text>`})}
+ else{const ds=M.districts.filter(d=>d.r==sel&&d.d_);const r=M.regions.find(x=>x.n==sel);h+=`<path d="${r.d}" fill="var(--none)" stroke="none" pointer-events="none"/>`;
+  ds.forEach((d,i)=>{const p=I.dm[sel+'|'+d.n];const bd=BI.d[d.n];const fill=work&&has?(base?(bd?seqP(bd.n/BI.maxD):'var(--none)'):(p?CADC[p[0].q]||CADC.other:'var(--none)')):HUES[i%HUES.length];
+   h+=`<path class="ds" data-d="${esc(d.n)}" d="${d.d_}" fill="${fill}" stroke="${selD==d.n?'var(--acc)':'var(--edge)'}" stroke-width="${selD==d.n?3:1.2}"/>`});
+  h+=`<path d="${r.d}" fill="none" stroke="var(--ink)" stroke-width="1.6" pointer-events="none"/>`;
+  ds.forEach(d=>{const short=d.n.replace(/ (Municipal|Metropolitan)$/,'');const fit=(d.b[2]-d.b[0])/(short.length*.5);const f=Math.max(fs*.4,Math.min(fs*.8,fit));h+=`<text x="${d.l[0]}" y="${d.l[1]}" font-size="${f}" stroke-width="${f*.25}">${esc(short)}</text>`})}
+ if(base)B.facilities.forEach((f,k)=>{if(!f.xy||(sel&&f.r!=sel))return;const rr=fs*(sel?.22:.16)*Math.sqrt(f.n)+fs*.1;h+=`<circle class="fc" data-f="${k}" cx="${f.xy[0]}" cy="${f.xy[1]}" r="${rr}" fill="#fff" stroke="#1d1d1f" stroke-width="${fs*.06}"/>`});
+ svg.innerHTML=h;$('back').style.display=sel?'inline-flex':'none';legend(has,work,BI);side(I,has,BI)}
+
+function legend(has,work,BI){let h='';if(work&&layer=='base'){const mx=sel?BI.maxD:BI.maxR;h=`<span><i class="sw" style="background:var(--none)"></i>None recorded</span><span><i class="sw" style="background:${seqP(.05)}"></i>1</span><span><i class="sw" style="background:${seqP(1)}"></i>${mx} clinical psychologists</span><span><i class="sw" style="background:#fff;border:1px solid #1d1d1f;border-radius:50%"></i>Facility (size = number of CPs)</span>`}else if(work&&has){if(sel){h=CAD.map(c=>`<span><i class="sw" style="background:${c[2]}"></i>${c[1]}</span>`).join('')+`<span><i class="sw" style="background:var(--none)"></i>No DMHC yet</span>`}
+  else h=`<span><i class="sw" style="background:${covColor(0)}"></i>No districts covered</span><span><i class="sw" style="background:${covColor(.5)}"></i>Half</span><span><i class="sw" style="background:${covColor(1)}"></i>All districts have a DMHC</span>`}
+ else h=`<span>${sel?'Each colour is one district.':'Each colour is one region; thin lines are district boundaries.'}${has?'':' Load your Kobo export or try the sample data to colour by workforce.'}</span>`;$('legend').innerHTML=h}
+
+function side(I,has,BI){if(layer=='base')return sideBase(BI);let h='';
+ if(!sel){const tot=M.districts.length,cov=M.regions.reduce((a,r)=>a+regionStats(I,r.n).cov,0),rm=Object.keys(I.rm).length;
+  h=`<h2>All 16 regions</h2><div class="kpis"><div class="kpi"><b>${has?recs.length:'–'}</b><span>coordinators onboarded</span></div><div class="kpi"><b>${has?cov+'/'+tot:'–'}</b><span>districts with a DMHC</span></div><div class="kpi"><b>${has?rm+'/16':'–'}</b><span>regions with an RMHC</span></div></div><ul class="rows">`;
+  for(const r of [...M.regions].sort((a,b)=>{const A=regionStats(I,a.n),B=regionStats(I,b.n);return has?(B.cov/B.n-A.cov/A.n):a.n.localeCompare(b.n)})){const st=regionStats(I,r.n);
+   h+=`<li><button data-r="${esc(r.n)}"><span style="flex:1">${esc(r.n)}${has?`<span class="bar"><i style="width:${Math.round(100*st.cov/st.n)}%"></i></span>`:''}</span><small>${has?st.cov+' of ':''}${st.n} districts</small></button></li>`}
+  h+='</ul>'}
+ else{const ds=M.districts.filter(d=>d.r==sel);const st=regionStats(I,sel);const rm=I.rm[sel]||[];
+  h=`<h2>${esc(sel)} Region</h2><div class="kpis"><div class="kpi"><b>${st.n}</b><span>districts</span></div><div class="kpi"><b>${has?st.cov:'–'}</b><span>with a DMHC</span></div><div class="kpi"><b>${has?rm.length:'–'}</b><span>RMHC${rm.length==1?'':'s'}</span></div></div>`;
+  if(has){h+=rm.length?rm.map(r=>`<p class="note"><b style="color:var(--ink)">RMHC: ${esc(r.name)}</b> · ${esc(CADL[r.q]||r.qo||'')}</p>`).join(''):`<p class="note">No Regional Coordinator has onboarded yet.</p>`;
+   const wf=[...new Set(rm.flatMap(r=>r.wf))];h+=`<p class="note" style="margin-top:10px">Other cadres in the region (reported by RMHC):</p><div class="cad">${wf.length?wf.map(k=>`<span><i class="sw" style="background:${CADC[k]}"></i>${esc(CADL[k])}</span>`).join(''):'<span>None reported</span>'}</div>`}
+  h+='<ul class="rows">';ds.forEach((d,i)=>{const p=I.dm[sel+'|'+d.n]||[];const c=has&&mode=='work'?(p.length?CADC[p[0].q]:'var(--none)'):HUES[M.districts.filter(x=>x.r==sel&&x.d_).indexOf(d)%HUES.length];
+   h+=`<li class="${selD==d.n?'sel':''}"><button data-d="${esc(d.n)}"><span style="flex:1"><i class="sw" style="background:${d.d_?c:'transparent'};border:${d.d_?0:'1px dashed var(--mute)'}"></i>${esc(d.n)}${has?`<span class="who">${p.length?p.map(x=>esc(x.name)+' · '+esc(CADL[x.q]||x.qo)).join('<br>'):'No coordinator yet'}</span>`:''}${d.d_?'':'<span class="who">Boundary not yet mapped</span>'}</span></button></li>`});
+  h+='</ul>'}
+ $('side').innerHTML=h}
+
+function sideBase(BI){let h='';const tot=B.facilities.reduce((a,f)=>a+f.n,0);
+ if(!sel){h=`<h2>All 16 regions</h2><div class="kpis"><div class="kpi"><b>${tot}</b><span>clinical psychologists</span></div><div class="kpi"><b>${B.facilities.length}</b><span>facilities</span></div><div class="kpi"><b>${Object.keys(BI.d).length}/261</b><span>districts with any</span></div></div><ul class="rows">`;
+  for(const r of [...M.regions].sort((a,b)=>(BI.r[b.n]||0)-(BI.r[a.n]||0)||a.n.localeCompare(b.n))){const n=BI.r[r.n]||0,nd=M.districts.filter(d=>d.r==r.n&&BI.d[d.n]).length;
+   h+=`<li><button data-r="${esc(r.n)}"><span style="flex:1">${esc(r.n)}<span class="bar"><i style="width:${Math.round(100*n/BI.maxR)}%;background:#4b1d8f"></i></span></span><small>${n} CP${n==1?'':'s'} · ${nd} district${nd==1?'':'s'}</small></button></li>`}
+  h+='</ul><p class="note" style="margin-top:12px">Source: clinical_psychologists_ghana_2025.xlsx, cleaned (see notes below the map). Will be replaced by the coordinator survey as results come in.</p>'}
+ else{const ds=M.districts.filter(d=>d.r==sel);const n=BI.r[sel]||0;const nd=ds.filter(d=>BI.d[d.n]).length;
+  h=`<h2>${esc(sel)} Region</h2><div class="kpis"><div class="kpi"><b>${n}</b><span>clinical psychologists</span></div><div class="kpi"><b>${nd}/${ds.length}</b><span>districts with any</span></div><div class="kpi"><b>${B.facilities.filter(f=>f.r==sel).length}</b><span>facilities</span></div></div><ul class="rows">`;
+  for(const d of [...ds].sort((a,b)=>((BI.d[b.n]||{n:0}).n-(BI.d[a.n]||{n:0}).n)||a.n.localeCompare(b.n))){const bd=BI.d[d.n];
+   h+=`<li class="${selD==d.n?'sel':''}"><button data-d="${esc(d.n)}"><span style="flex:1"><i class="sw" style="background:${bd?seqP(bd.n/BI.maxD):'var(--none)'}"></i>${esc(d.n)}<span class="who">${bd?bd.f.map(f=>esc(f.f)+' · '+f.n).join('<br>'):'None recorded'}${d.d_?'':' · boundary not yet mapped'}</span></span><small>${bd?bd.n:0}</small></button></li>`}
+  h+='</ul>'}
+ $('side').innerHTML=h}
+function pick(e){const t=e.target.closest('[data-r],[data-d],[data-f]');if(!t)return;if(t.dataset.f){const f=B.facilities[+t.dataset.f];sel=f.r;selD=f.d;render();return}if(t.dataset.r){sel=t.dataset.r;selD=null}else selD=selD==t.dataset.d?null:t.dataset.d;render()}
+svg.addEventListener('click',pick);$('side').addEventListener('click',pick);
+$('back').onclick=()=>{sel=null;selD=null;render()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&sel){sel=null;selD=null;render()}});
+svg.addEventListener('mousemove',e=>{const t=e.target.closest('[data-r],[data-d],[data-f]');if(!t){tip.style.display='none';return}
+ const I=idx(),BI=bIdx();let s;if(t.dataset.f){const f=B.facilities[+t.dataset.f];s=`<b>${esc(f.f)}</b><br>${esc(f.d)}${f.s?' · '+esc(f.s):''}<br>${f.n} clinical psychologist${f.n==1?'':'s'}`}else if(layer=='base'&&t.dataset.r){s=`<b>${esc(t.dataset.r)}</b><br>${BI.r[t.dataset.r]||0} clinical psychologists`}else if(layer=='base'){const bd=BI.d[t.dataset.d];s=`<b>${esc(t.dataset.d)}</b><br>${bd?bd.n+' clinical psychologist'+(bd.n==1?'':'s'):'None recorded'}`}else if(t.dataset.r){const st=regionStats(I,t.dataset.r);s=`<b>${esc(t.dataset.r)}</b><br>${st.n} districts${recs.length?` · ${st.cov} with a DMHC`:''}`}
+ else{const p=I.dm[sel+'|'+t.dataset.d]||[];s=`<b>${esc(t.dataset.d)}</b>${recs.length?'<br>'+(p.length?p.map(x=>esc(x.name)+' · '+esc(CADL[x.q]||x.qo)).join('<br>'):'No coordinator yet'):''}`}
+ const b=$('fig').getBoundingClientRect();tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+24,b.width-200)+'px';tip.style.top=(e.clientY-b.top+24)+'px'});
+svg.addEventListener('mouseleave',()=>tip.style.display='none');
+function banner(t){const b=$('banner');b.innerHTML=t;b.classList.toggle('on',!!t)}
+$('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=fromRows(parseCSV(await f.text()));recs=r;isSample=false;$('sample').setAttribute('aria-pressed','false');
+ banner(r.length?`Showing <b>${r.length}</b> coordinator${r.length==1?'':'s'} from ${esc(f.name)} (read in your browser only).`:`No coordinator rows recognised in ${esc(f.name)}. Export the onboarding form as CSV from Kobo and try again.`);render()}catch(err){banner('Could not read that file: '+esc(err.message))}};
+$('sample').onclick=()=>{isSample=!isSample;recs=isSample?sample():[];$('sample').setAttribute('aria-pressed',isSample);banner(isSample?'<b>Sample data</b> — invented coordinators to show how the map works. Load your Kobo export to see real figures.':'');render()};
+$('lBase').onclick=()=>{layer='base';render()};$('lSurv').onclick=()=>{layer='survey';render()};
+$('mode').onclick=()=>{mode=mode=='work'?'dist':'work';$('mode').textContent='Colour: '+(mode=='work'?'workforce':'districts');$('mode').setAttribute('aria-pressed',mode=='dist');render()};
+addEventListener('resize',()=>M&&render());Promise.all([fetch('mapdata.json').then(r=>r.json()),fetch('baseline.json').then(r=>r.json())]).then(([d,b])=>{M=d;B=b;render()}).catch(()=>{$('side').textContent='Map data failed to load.'});
+}
+</script></body></html>
